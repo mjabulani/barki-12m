@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Barki 12m">
+  <meta name="theme-color" content="#0f172a">
+  <title>Barki 12m — Mobilność & Kontrola</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="top-bar">
+      <div>
+        <h1 id="page-title">Dzisiejszy trening</h1>
+        <p id="status-badge" class="badge badge-green">Gotowy do startu • ~12 min</p>
+      </div>
+      <div class="streak-box" title="Ukończone sesje">
+        <span id="streak-count">0</span>
+        <small>sesji</small>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- EKRAN 1: DZISIAJ -->
+      <section id="view-today" class="view active">
+        <div id="coach-note" class="card info-card"></div>
+        <div id="workout-list" class="exercise-list"></div>
+        <div class="sticky-action">
+          <button id="btn-start-workout" class="btn btn-primary btn-large">Rozpocznij sesję (12 min)</button>
+        </div>
+      </section>
+
+      <!-- EKRAN 2: PLAYER -->
+      <section id="view-player" class="view">
+        <div class="player-progress">
+          <span id="player-step-label">Ćwiczenie 1 / 4</span>
+          <div class="progress-track"><div id="player-progress-bar" class="progress-fill"></div></div>
+        </div>
+
+        <div class="card player-card">
+          <span id="player-block-tag" class="tag">BLOK 1 • ODCINEK PIERSIOWY</span>
+          <h2 id="player-ex-name">Nazwa ćwiczenia</h2>
+          <p id="player-ex-level" class="sub-level">Poziom 1/3</p>
+
+          <!-- Tryb Czasowy -->
+          <div id="timer-display-box" class="timer-box">
+            <div id="timer-clock" class="big-number">00:40</div>
+            <div id="timer-sub" class="timer-sub">Czas pracy</div>
+            <div class="timer-controls">
+              <button id="btn-timer-toggle" class="btn btn-primary">Start</button>
+              <button id="btn-timer-reset" class="btn btn-secondary">Reset</button>
+            </div>
+          </div>
+
+          <!-- Tryb Powtórzeniowy -->
+          <div id="reps-display-box" class="timer-box hidden">
+            <div id="reps-target" class="big-number">3 × 10</div>
+            <div id="reps-sub" class="timer-sub">Tempo: 3s w dół, 1s pauza</div>
+            <div class="sets-tracker" id="sets-dots"></div>
+            <button id="btn-complete-set" class="btn btn-primary">Zakończ serię</button>
+          </div>
+
+          <div class="cues-box">
+            <div class="cue"><strong>Jak wykonać:</strong> <span id="player-cue-do"></span></div>
+            <div class="cue warn"><strong>Unikaj:</strong> <span id="player-cue-avoid"></span></div>
+          </div>
+        </div>
+
+        <div class="player-footer-actions">
+          <button id="btn-flag-pain" class="btn btn-danger">⚠️ Ból / Blokada (Pomiń)</button>
+          <button id="btn-next-ex" class="btn btn-secondary">Dalej →</button>
+        </div>
+      </section>
+
+      <!-- EKRAN 3: PODSUMOWANIE -->
+      <section id="view-summary" class="view">
+        <div class="card">
+          <h2>Jak zareagowały barki?</h2>
+          <p class="muted">Twój wpis automatycznie dostosuje poziom kolejnej sesji.</p>
+
+          <div class="form-group">
+            <label>Maksymalny ból podczas sesji: <strong id="val-pain">1</strong> / 10</label>
+            <input type="range" id="input-pain" min="0" max="10" value="1">
+            <div class="range-labels"><span>0 (Brak)</span><span>3 (Lekki)</span><span>7+ (Ostry)</span></div>
+          </div>
+
+          <div class="form-group">
+            <label>Sztywność / opór w stawie: <strong id="val-stiffness">3</strong> / 10</label>
+            <input type="range" id="input-stiffness" min="0" max="10" value="3">
+          </div>
+
+          <div class="form-group toggle-row">
+            <div>
+              <strong>Wystąpiło blokowanie lub bolesny przeskok?</strong>
+              <p class="muted small">Jeśli tak — cofniemy zakres i obciążenie.</p>
+            </div>
+            <input type="checkbox" id="input-locking" class="big-checkbox">
+          </div>
+
+          <div class="form-group">
+            <label for="input-notes">Notatka (np. kąt bólu, które ćwiczenie pomogło):</label>
+            <textarea id="input-notes" rows="3" placeholder="Np. klik przy 140° po prawej stronie, rotacje z gumą bez bólu..."></textarea>
+          </div>
+
+          <button id="btn-save-session" class="btn btn-primary btn-large">Zapisz i zaktualizuj plan</button>
+        </div>
+      </section>
+
+      <!-- EKRAN 4: HISTORIA I DANE -->
+      <section id="view-history" class="view">
+        <div class="card">
+          <h3>Aktualne poziomy bloków</h3>
+          <div id="levels-overview" class="levels-grid"></div>
+        </div>
+
+        <div class="card">
+          <h3>Ostatnie sesje</h3>
+          <div id="history-list" class="history-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Kopia zapasowa / Przenoszenie (JSON)</h3>
+          <p class="muted small">Eksportuj plik, aby przenieść historię i postępy na inne urządzenie.</p>
+          <div class="btn-row">
+            <button id="btn-export-json" class="btn btn-secondary">Eksportuj JSON</button>
+            <label class="btn btn-secondary file-label">
+              Importuj JSON
+              <input type="file" id="input-import-json" accept=".json" hidden>
+            </label>
+          </div>
+          <button id="btn-reset-all" class="btn btn-text-danger">Resetuj wszystkie dane</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-target="view-today">
+        <span>📋</span><small>Trening</small>
+      </button>
+      <button class="nav-btn" data-target="view-player">
+        <span>⏱️</span><small>Player</small>
+      </button>
+      <button class="nav-btn" data-target="view-history">
+        <span>📈</span><small>Historia</small>
+      </button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
